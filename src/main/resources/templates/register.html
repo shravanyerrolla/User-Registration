@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>User Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #74ebd5, #9face6);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 420px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .radio-group {
+            margin: 10px 0;
+        }
+
+        .radio-group input {
+            width: auto;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+        }
+
+        .qr-box {
+            text-align: center;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px dashed #ccc;
+            margin-top: 15px;
+        }
+
+        .qr-box img {
+            margin-top: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            background: #3498db;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>User Registration</h2>
+
+<form th:action="@{/register}" th:object="${user}" method="post">
+
+    <label>Name</label>
+    <input type="text" th:field="*{name}" placeholder="Enter Name"/>
+    <p class="error" th:errors="*{name}"></p>
+
+    <label>Email</label>
+    <input type="email" th:field="*{email}" placeholder="Enter Email"/>
+    <p class="error" th:errors="*{email}"></p>
+
+    <label>Mobile Number</label>
+    <input type="text" th:field="*{mobileNumber}" pattern="[0-9]{10}"/>
+    <p class="error" th:errors="*{mobileNumber}"></p>
+
+    <label>Year of Passed Out</label>
+    <input type="number" th:field="*{yearOfPassedOut}" min="2000" max="2100"/>
+    <p class="error" th:errors="*{yearOfPassedOut}"></p>
+
+    <label>Qualification</label>
+    <select th:field="*{qualification}">
+        <option value="">-- Select Qualification --</option>
+        <option value="BTECH">BTech</option>
+        <option value="DEGREE">Degree</option>
+    </select>
+    <p class="error" th:errors="*{qualification}"></p>
+
+    <label>Job Preference</label>
+    <select th:field="*{jobType}" id="jobType" onchange="toggleExperience()">
+        <option value="">-- Select Job Type --</option>
+        <option value="IT">IT</option>
+        <option value="NON_IT">Non-IT</option>
+    </select>
+    <p class="error" th:errors="*{jobType}"></p>
+
+    <!-- Experience -->
+    <div id="experienceDiv" style="display:none;">
+        <label>Experience Level</label>
+
+        <div class="radio-group">
+            <input type="radio" th:field="*{experienceLevel}" value="FRESHER" onclick="toggleYears()"> Fresher
+            <input type="radio" th:field="*{experienceLevel}" value="EXPERIENCED" onclick="toggleYears()"> Experienced
+        </div>
+
+        <p class="error" th:errors="*{experienceLevel}"></p>
+    </div>
+
+    <!-- Years -->
+    <div id="yearsDiv" style="display:none;">
+        <label>Years of Experience</label>
+        <input type="number" th:field="*{yearsOfExperience}" min="1"/>
+        <p class="error" th:errors="*{yearsOfExperience}"></p>
+    </div>
+
+   
+
+    <!-- QR Section -->
+    <div class="qr-box">
+        <h3>Scan & Pay ₹499</h3>
+
+        <img th:src="'data:image/png;base64,' + ${qrCode}" width="180"/>
+
+        <p>UPI ID: <b th:text="${upiId}"></b></p>
+        <p>Amount: ₹<b th:text="${amount}"></b></p>
+
+        <label>Transaction ID (UTR)</label>
+        <input type="text" th:field="*{transactionId}"/>
+        <p class="error" th:errors="*{transactionId}"></p>
+    </div>
+
+    <p class="error" th:text="${error}"></p>
+
+    <button class="btn" type="submit">Register</button>
+
+</form>
+
+</div>
+
+<script>
+function toggleExperience() {
+    let jobType = document.getElementById("jobType").value;
+    document.getElementById("experienceDiv").style.display =
+        jobType ? "block" : "none";
+}
+
+function toggleYears() {
+    let exp = document.querySelector('input[name="experienceLevel"]:checked');
+    document.getElementById("yearsDiv").style.display =
+        (exp && exp.value === "EXPERIENCED") ? "block" : "none";
+}
+</script>
+
+</body>
+</html>
